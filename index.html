@@ -366,7 +366,7 @@ body.natal .clima{top:58px;}
   <div class="marca"><img id="logoNav" alt="Brasão de Rio Claro"><div class="mtxt"><b>Rio Claro</b><span>Prefeitura</span></div></div>
   <div class="abas" id="abas"></div>
   <div class="relogio"><div class="h" id="hTopo"></div><div class="d" id="dTopo"></div></div>
-  <button class="btn-icon" id="btnFs" title="Tela cheia">
+  <button class="btn-icon" id="btnFs" title="Tela cheia" style="display:none">
     <svg class="icon" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
   </button>
   <button class="btn-icon" id="btnAdm" title="Admin">
@@ -948,10 +948,10 @@ setInterval(carregarNoticias,15*60*1000);
 // O "src" pode ser um arquivo da pasta do painel ou um link completo (https://...). "capa" é opcional.
 // Ideal: MP4 (H.264), vertical 1080x1920.
 const VIDEOS=[
-  {titulo:"Vídeo institucional",src:"video-institucional.mp4",capa:"video-institucional.jpg"},
-  {titulo:"Estrada da Serra dos Coelhos",src:"pedra-do-bispo.mp4",capa:"pedra-do-bispo.jpg"},
-  {titulo:"Agricultura na merenda escolar",src:"agricultura-merenda.mp4",capa:"agricultura-merenda.jpg"},
-  {titulo:"Entreposto de Ovos",src:"entreposto-de-ovos.mp4",capa:"entreposto-de-ovos.jpg"}
+  {titulo:"Vídeo institucional",src:"video-institucional-vertical.mp4",capa:"video-institucional.jpg"},
+  {titulo:"Estrada da Serra dos Coelhos",src:"pedra-do-bispo-4k.mp4",capa:"pedra-do-bispo.jpg"},
+  {titulo:"Agricultura na merenda escolar",src:"agricultura-merenda-hd.mp4",capa:"agricultura-merenda.jpg"},
+  {titulo:"Entreposto de Ovos",src:"entreposto-de-ovos-hd.mp4",capa:"entreposto-de-ovos.jpg"}
 ];
 const VIDEOS_TURISMO=VIDEOS;
 let turSubAtual='trilhas',vplayerAberto=false;
@@ -999,6 +999,17 @@ const DESCANSO_COM_VIDEOS=true; // true = tela de descanso com os vídeos instit
 const VIDEOS_DESCANSO=DESCANSO_COM_VIDEOS?VIDEOS.filter(v=>v.descanso!==false).map(v=>v.src):[];
 const TEMPO_OCIOSO_MS=60*1000;
 const TELAS_SEM_DESCANSO=['tributos']; // iframes externos: toques lá dentro não chegam aqui
+const TEMPO_OCIOSO_EXTERNO_MS=3*60*1000; // Tributos, Diário Oficial/sites e Trilhas: volta ao Início após 3 min sem toque no painel
+let ssvUltimoToque=Date.now();
+// Sem uso: fecha o que estiver aberto, limpa os Tributos (dados do contribuinte) e volta para o Início.
+function voltarAoInicio(){
+  try{if(visorAberto)fecharVisor();}catch(e){}
+  try{if(vplayerAberto)fecharVideo();}catch(e){}
+  try{if(telaAtual==='tributos'&&typeof tribRecomecar==='function')tribRecomecar();}catch(e){}
+  try{turSub('trilhas');}catch(e){}
+  irParaTela('inicio');
+  const t=document.getElementById('t-inicio');if(t)t.scrollTop=0;
+}
 let ssvIdx=0,ssvAtivo=false,ssvTimer=null;
 function ssvTocar(){
   const v=document.getElementById('ssvVid');
@@ -1024,8 +1035,14 @@ painelChecarVersao();setInterval(painelChecarVersao,10*60*1000);
 setInterval(()=>{const d=new Date();if(painelNovo&&d.getHours()===3)location.reload();},15*60*1000);
 function ssvMostrar(){
   if(painelNovo){location.reload();return;}
-  if(!VIDEOS_DESCANSO.length||ssvAtivo)return;
-  if(vplayerAberto||visorAberto||TELAS_SEM_DESCANSO.includes(telaAtual)||(telaAtual==='turismo'&&turSubAtual==='trilhas')){ssvReiniciar();return;}
+  if(ssvAtivo)return;
+  // Vídeo tocando no Turismo: não interrompe (quando terminar, o tempo recomeça).
+  if(vplayerAberto){ssvReiniciar();return;}
+  // Telas com sistema/site externo (toques lá dentro não chegam ao painel): espera mais antes de voltar.
+  const externa=visorAberto||TELAS_SEM_DESCANSO.includes(telaAtual)||(telaAtual==='turismo'&&turSubAtual==='trilhas');
+  if(externa&&Date.now()-ssvUltimoToque<TEMPO_OCIOSO_EXTERNO_MS){clearTimeout(ssvTimer);ssvTimer=setTimeout(ssvMostrar,TEMPO_OCIOSO_EXTERNO_MS-(Date.now()-ssvUltimoToque)+500);return;}
+  voltarAoInicio();
+  if(!VIDEOS_DESCANSO.length){ssvReiniciar();return;}
   ssvAtivo=true;
   document.getElementById('ssv').classList.add('on');
   ssvTocar();
@@ -1046,7 +1063,7 @@ function ssvReiniciar(){clearTimeout(ssvTimer);ssvTimer=setTimeout(ssvMostrar,TE
     if(s&&!s.includes('-leve.mp4')){v.src=s.replace('.mp4','-leve.mp4');v.play().catch(()=>{});return;}
     ssvIdx=(ssvIdx+1)%VIDEOS_DESCANSO.length;setTimeout(ssvTocar,1000);
   });
-  ['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(ssvAtivo)ssvEsconder();ssvReiniciar();},{passive:true}));
+  ['click','touchstart','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{ssvUltimoToque=Date.now();if(ssvAtivo)ssvEsconder();ssvReiniciar();},{passive:true}));
   ssvReiniciar();
 })();
 
