@@ -1012,7 +1012,14 @@ function voltarAoInicio(){
   irParaTela('inicio');
   const t=document.getElementById('t-inicio');if(t)t.scrollTop=0;
 }
-let ssvIdx=0,ssvAtivo=false,ssvTimer=null;
+let ssvIdx=0,ssvAtivo=false,ssvTimer=null,ssvRestantes=0;
+// Sem ninguém usando: passa UMA RODADA de todos os vídeos, mostra a tela de boas-vindas (Início) por 5 min e recomeça.
+const PAUSA_BOAS_VINDAS_MS=5*60*1000;
+function ssvFimDoVideo(){
+  ssvIdx=(ssvIdx+1)%VIDEOS_DESCANSO.length;
+  if(--ssvRestantes>0){ssvTocar();return;}
+  ssvEsconder();clearTimeout(ssvTimer);ssvTimer=setTimeout(ssvMostrar,PAUSA_BOAS_VINDAS_MS);
+}
 function ssvTocar(){
   const v=document.getElementById('ssvVid');
   v.classList.remove('pronto');v.src=VIDEOS_DESCANSO[ssvIdx];
@@ -1045,7 +1052,7 @@ function ssvMostrar(){
   if(externa&&Date.now()-ssvUltimoToque<TEMPO_OCIOSO_EXTERNO_MS){clearTimeout(ssvTimer);ssvTimer=setTimeout(ssvMostrar,TEMPO_OCIOSO_EXTERNO_MS-(Date.now()-ssvUltimoToque)+500);return;}
   voltarAoInicio();
   if(!VIDEOS_DESCANSO.length){ssvReiniciar();return;}
-  ssvAtivo=true;
+  ssvAtivo=true;ssvRestantes=VIDEOS_DESCANSO.length;
   document.getElementById('ssv').classList.add('on');
   ssvTocar();
 }
@@ -1058,12 +1065,12 @@ function ssvEsconder(){
 function ssvReiniciar(){clearTimeout(ssvTimer);ssvTimer=setTimeout(ssvMostrar,TEMPO_OCIOSO_MS);}
 (function(){
   const v=document.getElementById('ssvVid');
-  v.addEventListener('ended',()=>{ssvIdx=(ssvIdx+1)%VIDEOS_DESCANSO.length;ssvTocar();});
+  v.addEventListener('ended',()=>{if(ssvAtivo)ssvFimDoVideo();});
   v.addEventListener('error',()=>{
     if(!ssvAtivo)return;
     const s=v.getAttribute('src')||'';
     if(s&&!s.includes('-leve.mp4')){v.src=s.replace('.mp4','-leve.mp4');v.play().catch(()=>{});return;}
-    ssvIdx=(ssvIdx+1)%VIDEOS_DESCANSO.length;setTimeout(ssvTocar,1000);
+    setTimeout(()=>{if(ssvAtivo)ssvFimDoVideo();},1000);
   });
   ['click','touchstart','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{ssvUltimoToque=Date.now();if(ssvAtivo)ssvEsconder();ssvReiniciar();},{passive:true}));
   ssvReiniciar();
