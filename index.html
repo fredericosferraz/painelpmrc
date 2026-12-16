@@ -304,6 +304,13 @@ body.quiosque img{-webkit-user-drag:none;user-drag:none;}
 #tecTrib .lin button.g{max-width:none;flex:2 1 0;font-size:19px;}
 #tecTrib .lin button.sp{max-width:none;flex:5 1 0;font-size:19px;}
 #tecTrib .lin button.num{background:#34584b;}
+#tecTrib .cab b{color:var(--d500);}
+#tecTrib .cab button{flex:none;}
+#tecTrib .lin button.ok{background:var(--d500);color:var(--v900);}
+#tecTrib .lin button.lig{background:#4d7a68;}
+#tecTrib.num .lin{max-width:560px;margin-left:auto;margin-right:auto;}
+#tecTrib.num .lin button{max-width:none;height:78px;font-size:34px;}
+#tecTrib.num .lin button.ok{font-size:24px;}
 #btnTecAbre{position:absolute;z-index:8;right:18px;bottom:18px;height:60px;padding:0 24px;border-radius:999px;border:0;background:var(--d500);color:var(--v900);font-family:inherit;font-size:19px;font-weight:700;box-shadow:0 8px 26px rgba(0,0,0,.35);display:none;}
 #btnTecAbre.on{display:block;}
 .hj-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--desc);}
@@ -348,6 +355,7 @@ body.quiosque img{-webkit-user-drag:none;user-drag:none;}
 .natal-festao .lz{animation:natalPisca 1.6s ease-in-out infinite;}
 @keyframes natalPisca{0%,100%{opacity:1}50%{opacity:.25}}
 body.natal .clima{top:58px;}
+body[data-tela="tributos"] .natal-festao{display:none;}
 #natalNeve{position:absolute;inset:0;z-index:2;pointer-events:none;width:100%;height:100%;}
 .natal-guirlanda{position:absolute;z-index:2;pointer-events:none;width:170px;top:64px;right:26px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));transform-origin:50% 0;animation:natalBalanca 6s ease-in-out infinite;}
 @keyframes natalBalanca{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
@@ -417,7 +425,7 @@ body.natal .clima{top:58px;}
       title="Trilha Volta das Águas de Rio Claro"
       style="width:100%;height:100%;border:none;display:block;"
       allow="geolocation"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"
       onerror="this.style.display='none';document.getElementById('turFallback').style.display='flex'">
     </iframe>
     <div id="turFallback" style="display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px;text-align:center;background:var(--creme);">
@@ -455,24 +463,24 @@ body.natal .clima{top:58px;}
 
   <!-- TELA: TRIBUTOS -->
   <div class="tela" id="t-tributos" style="overflow:hidden;">
+    <div id="tribBarra" style="position:absolute;left:0;right:0;top:0;height:60px;z-index:7;display:flex;align-items:center;gap:12px;padding:0 14px 0 18px;background:var(--v900);color:#fff;"><span style="flex:1;font-weight:600;font-size:17px;">Tributos Municipais</span><button onclick="tribRecomecar()" style="height:44px;padding:0 20px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:16px;font-weight:600;">↺ Recomeçar</button></div>
     <div id="tecTrib"></div><button id="btnTecAbre" onclick="tecTribAbrir()">⌨️ Teclado</button>
-    <div id="tribCarrega" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--creme);color:var(--v800);font-size:20px;text-align:center;padding:32px;"><div style="width:54px;height:54px;border:5px solid rgba(13,40,32,.15);border-top-color:var(--v800);border-radius:50%;animation:tgira 1s linear infinite;"></div><div>Carregando a consulta de tributos…</div><div id="tribDemora" style="display:none;font-size:15px;opacity:.7;max-width:520px;">O sistema da prefeitura está demorando mais que o normal. Aguarde mais alguns segundos.</div></div>
+    <div id="tribCarrega" style="position:absolute;inset:60px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--creme);color:var(--v800);font-size:20px;text-align:center;padding:32px;"><div style="width:54px;height:54px;border:5px solid rgba(13,40,32,.15);border-top-color:var(--v800);border-radius:50%;animation:tgira 1s linear infinite;"></div><div>Carregando a consulta de tributos…</div><div id="tribDemora" style="display:none;font-size:15px;opacity:.7;max-width:520px;">O sistema da prefeitura está demorando mais que o normal. Aguarde mais alguns segundos.</div></div>
     <iframe id="tribFrame"
       src="https://gpi10.cloud.el.com.br/ServerExec/acessoBase/?idPortal=6b4d024f-4526-4ad6-9400-11e4f7dcb869"
       title="Consulta de Tributos - Prefeitura de Rio Claro"
-      style="position:relative;z-index:1;width:100%;height:100%;border:none;display:block;opacity:0;transition:opacity .3s;"
+      style="position:absolute;z-index:1;left:0;right:0;top:60px;bottom:0;width:100%;height:calc(100% - 60px);border:none;display:block;opacity:0;transition:opacity .3s;"
       onload="this.style.opacity=1;var c=document.getElementById('tribCarrega');if(c)c.style.display='none';"
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
       onerror="this.style.display='none';document.getElementById('tribFallback').style.display='flex'">
     </iframe>
-    <div id="tribFallback" style="display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px;text-align:center;background:var(--creme);">
+    <div id="tribFallback" style="display:none;position:absolute;inset:60px 0 0 0;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px;text-align:center;background:var(--creme);">
       <div style="font-size:52px">💰</div>
       <div style="font-family:var(--serif);font-size:24px;color:var(--v900)">Tributos Municipais</div>
       <div style="font-size:14px;color:var(--t60);max-width:38ch;line-height:1.6">O sistema não pode ser exibido aqui. Toque para acessar o portal oficial.</div>
       <button onclick="tribRecomecar()" style="background:var(--v800);color:#fff;padding:14px 28px;border-radius:10px;font-weight:600;font-size:16px;border:0;font-family:inherit;">Tentar novamente</button>
     </div>
-    <button onclick="tribRecomecar()" style="position:absolute;top:14px;right:14px;z-index:7;height:48px;padding:0 22px;border-radius:999px;border:0;background:rgba(13,40,32,.88);color:#fff;font-family:inherit;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3);">↺ Recomeçar</button>
-  </div><!-- /t-tributos -->
+      </div><!-- /t-tributos -->
 </main>
 
 <footer class="rodape" style="display:none;">
@@ -623,6 +631,7 @@ function atualizarAbaAtiva(){
 
 function irParaTela(id){
   if(id === telaAtual) return;
+  document.body.dataset.tela=id;
   const antiga = document.getElementById('t-'+telaAtual);
   const nova   = document.getElementById('t-'+id);
   if(!nova) return;
@@ -846,36 +855,53 @@ if(MODO_QUIOSQUE){
 
 
 // ── TECLADO FLUTUANTE DA ABA TRIBUTOS ──
-// As teclas vão por postMessage ao sistema de tributos; a extensão "Teclado do Painel" (pasta extensao) digita no campo em foco.
+// Abre sozinho quando o contribuinte toca num campo do sistema e recolhe quando ele sai do campo.
+// As teclas vão por postMessage ao sistema; o programa do totem digita no campo em foco.
 (function(){
   const tec=document.getElementById('tecTrib'),bt=document.getElementById('btnTecAbre'),fr=document.getElementById('tribFrame');
-  const R=[['1','2','3','4','5','6','7','8','9','0'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','ç'],['⇧','z','x','c','v','b','n','m','.','-'],['⇥ Próximo','espaço','⌫','↵ Enter']];
-  let caps=false,extOk=false,avisoT=null;
+  const LETRAS=[['1','2','3','4','5','6','7','8','9','0'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','ç'],['⇧','z','x','c','v','b','n','m','⌫'],['123','@','espaço','.','-','↵ OK']];
+  const NUMEROS=[['1','2','3'],['4','5','6'],['7','8','9'],['ABC','0','⌫'],['.','/','-','↵ OK']];
+  let caps=false,modo='abc',rot='',extOk=false,avisoFalta=false,saiuT=null;
   function enviar(t){try{fr.contentWindow.postMessage({painelTeclado:true,tecla:t},'*');}catch(e){}}
   function desenhar(){
-    tec.innerHTML='<div class="cab"><span id="tecAviso">Toque num campo do sistema e digite aqui</span><button onclick="tecTribFechar()">▼ Minimizar</button></div>'+
+    const R=modo==='123'?NUMEROS:LETRAS;
+    const tit=avisoFalta&&!extOk?'<span class="aviso">O teclado não está ligado ao sistema neste computador.</span>'
+      :'<span>'+(rot?'Digitando em: <b>'+rot.replace(/[<>&]/g,'')+'</b>':'Toque num campo do sistema para digitar')+'</span>';
+    tec.className=(tec.classList.contains('min')?'min ':'')+(modo==='123'?'num':'');
+    tec.innerHTML='<div class="cab">'+tit+'<button data-a="limpar">✕ Limpar campo</button><button data-a="prox">Próximo campo ⇥</button><button data-a="min">▼ Esconder</button></div>'+
     R.map((l,i)=>'<div class="lin">'+l.map(k=>{
-      const eNum=i===0,g=(k==='⇧'||k==='⌫'||k.startsWith('⇥')||k.startsWith('↵')),sp=k==='espaço';
-      const rot=(k.length===1&&!g&&!eNum)?(caps?k.toUpperCase():k):k;
-      return `<button class="${eNum?'num':''} ${g?'g':''} ${sp?'sp':''}" data-k="${k}">${rot}</button>`;}).join('')+'</div>').join('');
-    const av=document.getElementById('tecAviso');
-    if(av&&!extOk&&avisoT==='falta'){av.className='aviso';av.textContent='A extensão do teclado não está instalada neste computador.';}
+      const g=['⇧','⌫','123','ABC'].includes(k)||k.startsWith('↵'),sp=k==='espaço',ok=k.startsWith('↵');
+      const r=(k.length===1&&modo==='abc'&&caps)?k.toUpperCase():(k==='⇧'&&caps?'⇧ ABC':k);
+      return '<button class="'+(g?'g ':'')+(sp?'sp ':'')+(ok?'ok ':'')+(k==='⇧'&&caps?'lig ':'')+(modo==='abc'&&i===0?'num':'')+'" data-k="'+k+'">'+r+'</button>';}).join('')+'</div>').join('');
   }
-  tec.addEventListener('pointerdown',e=>e.preventDefault());
+  function abrir(){clearTimeout(saiuT);tec.classList.remove('min');bt.classList.remove('on');}
+  function fechar(){tec.classList.add('min');bt.classList.add('on');}
+  tec.addEventListener('pointerdown',e=>e.preventDefault());   // não tira o foco do campo do sistema
   tec.addEventListener('click',e=>{
+    const ac=e.target.closest('.cab button');
+    if(ac){const a=ac.dataset.a;if(a==='min')fechar();else if(a==='limpar')enviar('Limpar');else if(a==='prox')enviar('Tab');return;}
     const b=e.target.closest('.lin button');if(!b)return;const k=b.dataset.k;
+    if(navigator.vibrate)try{navigator.vibrate(10);}catch(x){}
     if(k==='⇧'){caps=!caps;desenhar();return;}
+    if(k==='123'||k==='ABC'){modo=k==='123'?'123':'abc';desenhar();return;}
     if(k==='⌫')enviar('Backspace');
-    else if(k.startsWith('⇥'))enviar('Tab');
     else if(k.startsWith('↵'))enviar('Enter');
     else if(k==='espaço')enviar(' ');
-    else{enviar(caps?k.toUpperCase():k);if(caps){caps=false;desenhar();}}
+    else{enviar(modo==='abc'&&caps?k.toUpperCase():k);if(caps){caps=false;desenhar();}}
   });
-  window.addEventListener('message',e=>{if(e.data&&e.data.painelTecladoPronto){extOk=true;avisoT=null;desenhar();}});
-  window.tecTribAbrir=function(){tec.classList.remove('min');bt.classList.remove('on');};
-  window.tecTribFechar=function(){tec.classList.add('min');bt.classList.add('on');};
-  window.tecTribMostrar=function(){desenhar();tecTribAbrir();clearTimeout(window._tecChk);window._tecChk=setTimeout(()=>{if(!extOk){avisoT='falta';desenhar();}},9000);};
-  desenhar();
+  window.addEventListener('message',e=>{
+    const d=e.data;if(!d)return;
+    if(d.painelTecladoPronto&&!extOk){extOk=true;desenhar();return;}
+    if(!d.painelCampo||telaAtual!=='tributos')return;
+    extOk=true;
+    if(d.acao==='foco'){rot=d.rotulo||'';modo=d.numerico?'123':'abc';caps=false;desenhar();abrir();}
+    else if(d.acao==='saiu'){clearTimeout(saiuT);saiuT=setTimeout(()=>{rot='';fechar();desenhar();},400);}
+  });
+  window.tecTribAbrir=function(){desenhar();abrir();clearTimeout(window._tecChk);window._tecChk=setTimeout(()=>{if(!extOk){avisoFalta=true;desenhar();}},8000);};
+  window.tecTribFechar=fechar;
+  // Ao entrar nos Tributos: teclado recolhido (abre sozinho ao tocar num campo; o botão ⌨️ abre na mão).
+  window.tecTribMostrar=function(){rot='';fechar();desenhar();clearTimeout(window._tecChk);window._tecChk=setTimeout(()=>{if(!extOk){avisoFalta=true;desenhar();}},8000);};
+  fechar();desenhar();
 })();
 
 
@@ -885,6 +911,7 @@ function tribRecomecar(){
   const f=document.getElementById('tribFrame'),c=document.getElementById('tribCarrega'),fb=document.getElementById('tribFallback');
   if(fb)fb.style.display='none';
   f.style.display='block';f.style.opacity=0;if(c)c.style.display='flex';
+  try{tecTribFechar();}catch(e){}
   f.src=TRIB_URL;
 }
 
