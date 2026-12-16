@@ -469,7 +469,7 @@ body[data-tela="tributos"] .natal-festao{display:none;}
     <iframe id="tribFrame"
       src="https://gpi10.cloud.el.com.br/ServerExec/acessoBase/?idPortal=6b4d024f-4526-4ad6-9400-11e4f7dcb869"
       title="Consulta de Tributos - Prefeitura de Rio Claro"
-      style="position:absolute;z-index:1;left:0;right:0;top:60px;bottom:0;width:100%;height:calc(100% - 60px);border:none;display:block;opacity:0;transition:opacity .3s;"
+      style="position:absolute;z-index:1;left:0;top:60px;width:100%;height:calc(100% - 60px);transform-origin:0 0;border:none;display:block;opacity:0;transition:opacity .3s;"
       onload="this.style.opacity=1;var c=document.getElementById('tribCarrega');if(c)c.style.display='none';"
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
       onerror="this.style.display='none';document.getElementById('tribFallback').style.display='flex'">
@@ -641,6 +641,7 @@ function irParaTela(id){
   setTimeout(()=>{ nova.classList.add('ativa'); nova.scrollTop=0; }, 30);
   telaAtual = id;
   if(id==='tributos'&&window.tecTribMostrar)tecTribMostrar();
+  if(id==='tributos')setTimeout(tribAjustar,30);
   atualizarAbaAtiva();
 }
 function onScroll(){} // navegação por telas — scroll não controla mais a aba ativa
@@ -905,6 +906,31 @@ if(MODO_QUIOSQUE){
 })();
 
 
+
+// ── TRIBUTOS: ajuste automático de largura ──
+// O sistema foi feito para monitor deitado e largo. O programa do totem mede cada tela do sistema e avisa
+// quanto ficou para fora à direita; o painel desenha o quadro mais largo e o reduz só o necessário para caber.
+// Volta ao tamanho normal no "Recomeçar". (Sem o programa, usa 80% fixo.)
+const TRIB_MIN=0.55;
+let tribVW=0,tribAuto=false;
+function tribBase(){const t=document.getElementById('t-tributos');return t?t.clientWidth:1080;}
+function tribAjustar(){
+  const t=document.getElementById('t-tributos'),f=document.getElementById('tribFrame');if(!t||!f)return;
+  const W=t.clientWidth,H=t.clientHeight-60;if(!W||!H)return;
+  if(!tribVW)tribVW=tribAuto?W:Math.round(W/0.8);
+  tribVW=Math.max(W,Math.min(tribVW,Math.round(W/TRIB_MIN)));
+  const z=W/tribVW;
+  f.style.width=tribVW+'px';f.style.height=Math.round(H/z)+'px';f.style.transform=z<1?'scale('+z+')':'none';
+}
+function tribTamanhoNormal(){tribVW=tribAuto?tribBase():0;tribAjustar();}
+window.addEventListener('message',e=>{
+  const d=e.data;if(!d||!d.painelLargura)return;
+  if(!tribAuto){tribAuto=true;tribVW=tribBase();}
+  if(d.extra>6){tribVW+=d.extra+24;tribAjustar();}
+});
+window.addEventListener('message',e=>{if(e.data&&(e.data.painelTecladoPronto||e.data.painelCampo)&&!tribAuto){tribAuto=true;tribVW=tribBase();tribAjustar();}});
+window.addEventListener('resize',tribAjustar);
+
 // ── TRIBUTOS: recomeçar a consulta (volta à página inicial do sistema; útil entre um cidadão e outro) ──
 const TRIB_URL="https://gpi10.cloud.el.com.br/ServerExec/acessoBase/?idPortal=6b4d024f-4526-4ad6-9400-11e4f7dcb869";
 function tribRecomecar(){
@@ -912,6 +938,7 @@ function tribRecomecar(){
   if(fb)fb.style.display='none';
   f.style.display='block';f.style.opacity=0;if(c)c.style.display='flex';
   try{tecTribFechar();}catch(e){}
+  try{tribTamanhoNormal();}catch(e){}
   f.src=TRIB_URL;
 }
 
